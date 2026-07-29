@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0a0a0a" />
+<title>🏆 Cena Physique Protocol</title>
+<meta name="application-name" content="Cena Physique Protocol" />
+<meta name="apple-mobile-web-app-title" content="Cena Protocol" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
+<style>
+:root{--bg:#0a0a0a;--dark:#111111;--card:#1a1a1a;--card2:#222222;--gold:#f5c518;--gold-dim:#c9a012;--grey:#888;--light:#ccc;--white:#f0f0f0;--red:#e63946;--green:#2dc653;--blue:#4cc9f0;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden;}
+#app{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);}
+#topbar{background:var(--dark);border-bottom:1px solid #2a2a2a;padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+#bottomnav{background:var(--dark);border-top:1px solid #2a2a2a;display:flex;flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+#bottomnav::-webkit-scrollbar{display:none;}
+.nav-btn{flex:1;min-width:64px;padding:10px 4px 8px;background:none;border:none;color:var(--grey);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:color .2s;}
+.nav-btn .nav-icon{font-size:18px;line-height:1;}
+.nav-btn.active{color:var(--gold);}
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.view{display:none;padding:12px 14px;}
+.view.active{display:block;}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #2a2a2a;}
+.card-title{font-size:13px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.card-sub{font-size:11px;color:var(--grey);margin-bottom:10px;}
+.day-pills{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.day-pills::-webkit-scrollbar{display:none;}
+.day-pill{flex-shrink:0;padding:7px 14px;background:var(--card);border:1px solid #333;border-radius:20px;color:var(--grey);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.day-pill.active{background:var(--gold);color:#000;border-color:var(--gold);}
+.day-pill.restday{border-color:#444;}
+.session-header{font-size:16px;font-weight:700;color:var(--gold);margin-bottom:4px;}
+.session-sub{font-size:12px;color:var(--grey);margin-bottom:12px;}
+.block-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dim);margin:14px 0 6px;border-left:3px solid var(--gold);padding-left:8px;}
+.ex-row{background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:6px;border-left:3px solid #333;}
+.ex-row.priority{border-left-color:var(--gold);}
+.ex-row.is-super{border-left-color:#9b5de5;}
+.ex-name{font-size:14px;font-weight:600;color:var(--white);margin-bottom:4px;}
+.ex-detail{font-size:12px;color:var(--grey);line-height:1.6;}
+.ex-cue{font-size:11px;color:var(--blue);margin-top:4px;font-style:italic;}
+.ex-log{display:flex;gap:8px;margin-top:8px;}
+.ex-log input{flex:1;background:#0d0d0d;border:1px solid #333;border-radius:8px;padding:8px 10px;color:var(--white);font-size:13px;text-align:center;}
+.ex-log input::placeholder{color:#555;}
+.ex-log input:focus{outline:none;border-color:var(--gold);}
+.ex-log-label{font-size:9px;color:var(--grey);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;display:block;}
+.ex-log-field{flex:1;}
+.ex-log-saved{font-size:10px;color:var(--green);margin-top:4px;display:none;}
+.ex-log-saved.show{display:block;}
+
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;margin-left:6px;vertical-align:middle;}
+.badge-priority{background:var(--gold);color:#000;}
+.badge-super{background:#9b5de5;color:#fff;}
+.cardio-box{background:#0f1e14;border:1px solid var(--green);border-radius:10px;padding:10px 12px;margin-top:12px;color:var(--green);font-size:12px;font-weight:600;}
+.rest-card{text-align:center;padding:40px 20px;}
+.rest-icon{font-size:60px;margin-bottom:16px;}
+.rest-title{font-size:20px;font-weight:700;color:var(--gold);margin-bottom:8px;}
+.rest-text{font-size:14px;color:var(--grey);line-height:1.6;}
+.spacer{height:24px;}
+.macro-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
+.macro-stat{background:var(--card2);border-radius:10px;padding:10px 6px;text-align:center;border:1px solid #2a2a2a;}
+.macro-val{font-size:16px;font-weight:700;color:var(--gold);}
+.macro-label{font-size:9px;color:var(--grey);margin-top:2px;text-transform:uppercase;}
+.meal-row{background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:6px;}
+.meal-time{font-size:11px;color:var(--gold);font-weight:700;}
+.meal-name{font-size:13px;font-weight:600;color:var(--white);margin-top:2px;}
+.meal-items{font-size:11px;color:var(--grey);margin-top:3px;line-height:1.5;}
+.meal-macros{font-size:11px;color:var(--blue);margin-top:4px;font-weight:600;}
+.daytype-tabs{display:flex;gap:6px;margin-bottom:14px;}
+.daytype-tab{flex:1;padding:8px 6px;background:var(--card);border:1px solid #333;border-radius:10px;color:var(--grey);font-size:11px;font-weight:600;text-align:center;cursor:pointer;transition:all .2s;}
+.daytype-tab.active{background:var(--gold);color:#000;border-color:var(--gold);}
+.kegel-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.kegel-stat{background:var(--card);border-radius:10px;padding:10px;text-align:center;border:1px solid #2a2a2a;}
+.kegel-stat-val{font-size:20px;font-weight:700;color:var(--gold);}
+.kegel-stat-label{font-size:10px;color:var(--grey);margin-top:2px;}
+.week-selector{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.week-selector::-webkit-scrollbar{display:none;}
+.week-pill{flex-shrink:0;padding:7px 14px;background:var(--card);border:1px solid #333;border-radius:20px;color:var(--grey);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.week-pill.active{background:var(--gold);color:#000;border-color:var(--gold);}
+.kegel-session-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #2a2a2a;}
+.kegel-session-title{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:10px;}
+.kegel-set-row{background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:6px;}
+.kegel-set-label{font-size:11px;color:var(--grey);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.kegel-set-detail{font-size:13px;color:var(--white);margin-top:3px;}
+.kegel-timer-btn{width:100%;background:var(--gold);color:#000;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;letter-spacing:.5px;}
+.schedule-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #1e1e1e;}
+.schedule-time{font-size:12px;color:var(--gold);font-weight:600;width:75px;flex-shrink:0;}
+.schedule-activity{font-size:13px;color:var(--white);flex:1;}
+.tracker-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border-radius:10px;margin-bottom:6px;}
+.tracker-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex-shrink:0;}
+.tracker-label{font-size:13px;color:var(--white);flex:1;}
+.tracker-progress{background:var(--card2);border-radius:10px;height:10px;overflow:hidden;margin:10px 0;}
+.tracker-progress-fill{background:var(--gold);height:100%;transition:width .3s;}
+#timer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+#timer-overlay.show{display:flex;}
+#timer-circle{width:200px;height:200px;border-radius:50%;border:6px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:20px;}
+#timer-count{font-size:56px;font-weight:700;color:var(--gold);}
+#timer-label{font-size:13px;color:var(--grey);margin-top:4px;}
+#timer-task{font-size:16px;font-weight:600;color:var(--white);margin-bottom:8px;text-align:center;max-width:280px;}
+#timer-close{background:none;border:2px solid #444;border-radius:10px;color:var(--grey);font-size:14px;padding:12px 30px;cursor:pointer;font-family:inherit;margin-top:20px;}
+#toast{position:fixed;bottom:calc(80px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);color:var(--gold);font-size:13px;font-weight:600;padding:10px 20px;border-radius:20px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div style="font-size:17px;font-weight:700;color:var(--gold);">🏆 Cena Protocol</div>
+    <div style="font-size:11px;color:var(--grey);" id="topbar-sub">Physique + Sexual-Physical Plan</div>
+  </div>
+  <div id="content">
+    <div class="view active" id="view-training">
+      <div class="day-pills" id="day-pills"></div>
+      <button class="kegel-timer-btn" style="background:var(--card2);color:var(--grey);border:1px solid #333;margin-bottom:10px;" onclick="clearTodayLog()">🗑 Clear Saved Workout Logged Weights/Reps</button>
+      <div id="workout-display"></div>
+    </div>
+    <div class="view" id="view-nutrition">
+      <div class="card">
+        <div class="card-title">Daily Macro Targets</div>
+        <div class="daytype-tabs" id="macro-tabs"></div>
+        <div class="macro-grid" id="macro-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Meal Plan</div>
+        <div id="meal-display"></div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="view" id="view-kegel">
+      <div class="card">
+        <div class="card-title">Daily Kegel Sessions</div>
+        <div class="card-sub">3 sessions every day including rest days</div>
+        <div class="kegel-stats">
+          <div class="kegel-stat"><div class="kegel-stat-val">3</div><div class="kegel-stat-label">Sessions/Day</div></div>
+          <div class="kegel-stat"><div class="kegel-stat-val" id="k-sets">9</div><div class="kegel-stat-label">Daily Sets</div></div>
+          <div class="kegel-stat"><div class="kegel-stat-val" id="k-dur">4-5m</div><div class="kegel-stat-label">Per Session</div></div>
+        </div>
+      </div>
+      <div class="week-selector" id="week-selector"></div>
+      <div id="kegel-display"></div>
+    </div>
+    <div class="view" id="view-supplements">
+      <div class="card">
+        <div class="card-title">Supplement Schedule</div>
+        <div id="supp-display"></div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="view" id="view-hydration">
+      <div class="card">
+        <div class="card-title">Hydration Tracker</div>
+        <div class="daytype-tabs" id="hydro-tabs"></div>
+        <div id="hydro-display"></div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="view" id="view-tracker">
+      <div class="card">
+        <div class="card-title">Today's Checklist</div>
+        <div class="tracker-progress"><div class="tracker-progress-fill" id="tracker-fill" style="width:0%;"></div></div>
+        <div id="tracker-display"></div>
+        <button class="kegel-timer-btn" onclick="resetTracker()" style="margin-top:14px;background:#333;color:var(--grey);">Reset Today's Checklist</button>
+      </div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+  <div id="bottomnav">
+    <button class="nav-btn active" id="nav-training" onclick="switchView('training')"><span class="nav-icon">🏋️</span>Train</button>
+    <button class="nav-btn" id="nav-nutrition" onclick="switchView('nutrition')"><span class="nav-icon">🍽️</span>Nutrition</button>
+    <button class="nav-btn" id="nav-kegel" onclick="switchView('kegel')"><span class="nav-icon">⚡</span>Kegel</button>
+    <button class="nav-btn" id="nav-supplements" onclick="switchView('supplements')"><span class="nav-icon">💊</span>Supps</button>
+    <button class="nav-btn" id="nav-hydration" onclick="switchView('hydration')"><span class="nav-icon">💧</span>Water</button>
+    <button class="nav-btn" id="nav-tracker" onclick="switchView('tracker')"><span class="nav-icon">✅</span>Tracker</button>
+  </div>
+</div>
+<div id="timer-overlay">
+  <div id="timer-task">REST</div>
+  <div id="timer-circle"><div id="timer-count">60</div><div id="timer-label">seconds</div></div>
+  <button id="timer-close" onclick="closeTimer()">✕ Close Timer</button>
+</div>
+<div id="toast"></div>
+<script>
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const DAY_LABELS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const REST_DAYS=["Saturday"];
+
+function ex(n,s,r,t,rest,cue,flags){return{name:n,sets:s,reps:r,tempo:t,rest:rest,cue:cue||'',flags:flags||[]};}
+
+const WORKOUTS={Monday:{title:"Legs & Calves",warmup:["Bodyweight Squats 2x15", "Leg Swings 1x10 each", "Ankle Circles 1x10 each"],blocks:[{label:"Block 1 \u2014 Calves",exercises:[ex("Seated Calf Raise",10,"10-20","","","10 sets — high volume finisher, do first"),ex("Standing Bodyweight Calf Raise",4,"25","","","")]},{label:"Block 2 \u2014 Legs",exercises:[ex("Standing Single Leg Curl",4,"20-25","","",""),ex("Leg Press",5,"20","","",""),ex("Leg Extension",4,"15","","",""),ex("Squat",4,"10","","","",["priority"]),ex("Hack Squat",3,"15","","","Superset with next exercise",["super"]),ex("Single Leg Extension",3,"10","","","")]}],cardio:"Incline Treadmill Walk \u2014 25 min @ 12% incline, 3.2-3.5mph (fat loss + muscle preservation)",recovery:["Quad Stretch 2x30s each leg", "Calf Stretch 2x30s each leg", "Hamstring Stretch 2x30s each leg"]},Tuesday:{title:"Chest",warmup:["Band Pull-Aparts 2x15", "Incline Push-Up 2x15", "Arm Circles 2x10 each"],blocks:[{label:"Block 1 \u2014 Chest Volume",exercises:[ex("Incline Machine Press",3-4,"20","","","",["priority"]),ex("Incline Bench Press",3-4,"20","","",""),ex("Pec Dec",3-4,"15","","",""),ex("Cable Crossovers",3-4,"15","","",""),ex("Bench Press",3,"10","","","")]}],cardio:null,recovery:["Doorjamb Pec Stretch 2x30s each side", "Shoulder Stretch 2x30s each arm"]},Wednesday:{title:"Arms",warmup:["Wrist Circles 2x10 each", "Light Band Curls 1x20"],blocks:[{label:"Block 1 \u2014 Biceps",exercises:[ex("Preacher Curl",5,"12","","","",["priority"]),ex("Standing Barbell Curl",3,"10-12","","",""),ex("Seated Dumbbell Curl",3,"10-12","","",""),ex("Standing Cable Curl",3,"12","","","")]},{label:"Block 2 \u2014 Triceps",exercises:[ex("Rope Pressdown",3,"20","","","Superset with next exercise",["super"]),ex("Single Arm Cable Pressdown",3,"10","","",""),ex("Lying Tricep Extension",6,"Failure","","",""),ex("Overhead EZ Bar Extension",3,"20","","",""),ex("Seated Barbell Tricep Extension",3,"20","","",""),ex("Tricep Dip",4,"Failure","","","")]},{label:"Block 3 \u2014 Forearm Finisher",exercises:[ex("Barbell Wrist Curl",4,"15-20","","","Slow eccentric, full stretch at bottom"),ex("Barbell Reverse Wrist Curl",4,"15-20","","","Extensors — balances grip strength"),ex("Seated Dumbbell Wrist Extension",3,"15 each","","",""),ex("Farmers Carry",3,"30-40 yards","","","Heavy — grip + forearm endurance finisher")]}],cardio:"Incline Treadmill Walk \u2014 25 min @ 12% incline, 3.2-3.5mph (fat loss + muscle preservation)",recovery:["Bicep Wall Stretch 2x30s each arm", "Tricep Overhead Stretch 2x30s each arm", "Forearm Stretch 2x30s each arm"]},Thursday:{title:"Shoulders",warmup:["Shoulder Dislocates 2x10", "Light Lateral Raises 2x15"],blocks:[{label:"Block 1 \u2014 Shoulder Volume",exercises:[ex("Rear Delt Machine Flyes",5,"20","","","",["priority"]),ex("Machine Overhead Press",5,"20","","",""),ex("Machine Lateral Raise",5,"20","","",""),ex("Seated Overhead Press",3,"10","","",""),ex("Dumbbell Lateral Raise",3,"12","","",""),ex("Military Press",3,"10","","","")]}],cardio:null,recovery:["Shoulder Cross-Body Stretch 2x30s each arm", "Doorjamb Stretch 2x30s"]},Friday:{title:"Back",warmup:["Band Pull-Aparts 2x15", "Cat-Cow 2x10", "Light Face Pulls 1x20"],blocks:[{label:"Block 1 \u2014 Back Volume",exercises:[ex("Lat Pull Down",5,"20","","","",["priority"]),ex("Barbell Row",5,"12-20","","",""),ex("One Arm Dumbbell Row",5,"12-20","","",""),ex("Deadlift",4,"8-15","","",""),ex("High Pulls",4,"20","","",""),ex("Pull Up",4,"Failure","","",""),ex("Barbell Shrug",5,"20","","","")]}],cardio:"Incline Treadmill Walk \u2014 25 min @ 12% incline, 3.2-3.5mph (fat loss + muscle preservation)",recovery:["Lat Stretch 2x30s each side", "Lower Back Stretch 2x30s", "Neck Stretch 2x30s each side"]},Saturday:{title:"Rest Day",rest:true},Sunday:{title:"HIIT Bike + Ab Session",warmup:["5 min easy pace bike spin", "Hip Circles 1x10 each"],blocks:[{label:"Block 1 \u2014 HIIT Bike Intervals",exercises:[ex("Bike Sprint Interval",8,"30s sprint / 90s easy","","","8 rounds — max effort on sprints",["priority"]),ex("Cool-Down Easy Pace",1,"5 min steady","","","")]},{label:"Block 2 \u2014 Ab Circuit",exercises:[ex("Hanging Leg Raise",3,"15","","",""),ex("Cable Woodchoppers",3,"12 each side","","",""),ex("Weighted Plank",3,"45-60s hold","","",""),ex("Bicycle Crunches",3,"20","","","")]}],cardio:null,recovery:["Full body stretch \u2014 5 minutes", "Hip Flexor Stretch 2x30s each"]}};
+const MEALS={train:[{"time": "6:00 AM", "name": "Optimised Drink", "items": "Coconut water, pineapple, kiwi, celery, lemon, greens powder, beetroot nitrates, olive oil, pygeum, zinc", "kcal": 140, "protein": 3, "carbs": 28, "fat": 3}, {"time": "6:30 AM", "name": "Morning Supplement Stack", "items": "Vitamin D3, B12, multivitamin", "kcal": 0, "protein": 0, "carbs": 0, "fat": 0}, {"time": "7:30 AM", "name": "Light Snack", "items": "Pumpkin seeds 20g + 1 apple", "kcal": 170, "protein": 6, "carbs": 22, "fat": 8}, {"time": "10:00 AM", "name": "Overnight Oats + Midday Supplements", "items": "45g oats, oat milk, 20g protein powder, 60g berries, 1 Brazil nut", "kcal": 380, "protein": 30, "carbs": 42, "fat": 10}, {"time": "1:00 PM", "name": "Enhanced Nut Mix + Lunch Bowl", "items": "120g tempeh, 100g quinoa, 80g edamame, spinach, parsley, lemon", "kcal": 560, "protein": 40, "carbs": 52, "fat": 22}, {"time": "5:00 PM", "name": "Elite Repair Shake + Banana", "items": "35g protein powder, oat milk, 30g banana", "kcal": 230, "protein": 32, "carbs": 20, "fat": 4}, {"time": "5:45 PM", "name": "Pre-Workout Snack + L-Citrulline", "items": "20g dates + 6g L-Citrulline", "kcal": 90, "protein": 1, "carbs": 22, "fat": 0}, {"time": "6:30 PM", "name": "TRAINING SESSION", "items": "John Cena Split \u2014 current day", "kcal": 0, "protein": 0, "carbs": 0, "fat": 0}, {"time": "7:45 PM", "name": "Elite Repair Post-Workout + Zinc + Fenugreek", "items": "35g protein powder, oat milk, zinc, fenugreek", "kcal": 230, "protein": 34, "carbs": 16, "fat": 5}, {"time": "8:00 PM", "name": "Incline Treadmill Walk", "items": "25 min @ 12% incline, 3.2-3.5mph, Zone 2 (Mon/Wed/Fri only)", "kcal": 0, "protein": 0, "carbs": 0, "fat": 0}, {"time": "8:30 PM", "name": "Power Bowl + Evening Supplements", "items": "140g salmon, 140g sweet potato, romaine, 20g avocado, lecithin, vitamin E", "kcal": 530, "protein": 36, "carbs": 34, "fat": 26}],cardio:[{"time": "6:00 AM", "name": "Optimised Drink", "items": "Coconut water, pineapple, kiwi, celery, lemon, greens powder, beetroot nitrates, olive oil, pygeum, zinc", "kcal": 140, "protein": 3, "carbs": 28, "fat": 3}, {"time": "6:30 AM", "name": "Morning Supplement Stack", "items": "Vitamin D3, B12, multivitamin", "kcal": 0, "protein": 0, "carbs": 0, "fat": 0}, {"time": "7:30 AM", "name": "Pre-Cardio Snack", "items": "1 banana + 10g almonds", "kcal": 150, "protein": 3, "carbs": 26, "fat": 5}, {"time": "8:30 AM", "name": "HIIT Bike + Ab Session", "items": "20 min HIIT intervals + 15 min core circuit", "kcal": 0, "protein": 0, "carbs": 0, "fat": 0}, {"time": "9:15 AM", "name": "Post-HIIT Recovery Shake", "items": "35g protein powder, oat milk, 15g honey", "kcal": 250, "protein": 38, "carbs": 24, "fat": 3}, {"time": "10:15 AM", "name": "Midday Snack", "items": "1 Brazil nut + coconut yoghurt (60g)", "kcal": 150, "protein": 8, "carbs": 10, "fat": 9}, {"time": "1:00 PM", "name": "Lunch Bowl", "items": "130g tempeh, 90g quinoa, 80g edamame, spinach, parsley, lemon", "kcal": 560, "protein": 42, "carbs": 46, "fat": 20}, {"time": "5:00 PM", "name": "Afternoon Snack", "items": "Pumpkin seeds 20g + pear", "kcal": 170, "protein": 6, "carbs": 22, "fat": 8}, {"time": "7:45 PM", "name": "Recovery Protein Snack", "items": "30g protein powder, oat milk", "kcal": 190, "protein": 28, "carbs": 10, "fat": 4}, {"time": "8:30 PM", "name": "Power Bowl + Evening Supplements", "items": "140g salmon, 120g sweet potato, romaine, 20g avocado, lecithin, vitamin E", "kcal": 510, "protein": 36, "carbs": 29, "fat": 26}],rest:[{"time": "6:00 AM", "name": "Optimised Drink", "items": "Coconut water, pineapple, kiwi, celery, lemon, greens powder, beetroot nitrates, olive oil, pygeum, zinc", "kcal": 140, "protein": 3, "carbs": 28, "fat": 3}, {"time": "6:30 AM", "name": "Morning Supplement Stack", "items": "Vitamin D3, B12, multivitamin", "kcal": 0, "protein": 0, "carbs": 0, "fat": 0}, {"time": "7:30 AM", "name": "Light Snack", "items": "Pumpkin seeds 20g + 1 apple", "kcal": 170, "protein": 6, "carbs": 22, "fat": 8}, {"time": "10:00 AM", "name": "Overnight Oats + Midday Supplements", "items": "35g oats, oat milk, 20g protein powder, 60g berries, 1 Brazil nut", "kcal": 340, "protein": 28, "carbs": 32, "fat": 10}, {"time": "1:00 PM", "name": "Enhanced Nut Mix + Lunch Bowl", "items": "120g tempeh, 70g quinoa, 80g edamame, spinach, parsley, lemon", "kcal": 480, "protein": 38, "carbs": 38, "fat": 20}, {"time": "5:00 PM", "name": "Elite Repair Shake", "items": "35g protein powder, oat milk (no banana)", "kcal": 200, "protein": 32, "carbs": 10, "fat": 4}, {"time": "7:45 PM", "name": "Recovery Protein Snack", "items": "35g protein powder, oat milk, zinc, fenugreek", "kcal": 200, "protein": 34, "carbs": 8, "fat": 5}, {"time": "8:30 PM", "name": "Power Bowl + Evening Supplements", "items": "140g salmon, 100g sweet potato, romaine, 20g avocado, lecithin, vitamin E", "kcal": 510, "protein": 36, "carbs": 27, "fat": 26}]};
+const MACRO_TARGETS={"train": {"kcal": 2330, "protein": 182, "carbs": 236, "fat": 78}, "cardio": {"kcal": 2120, "protein": 164, "carbs": 195, "fat": 78}, "rest": {"kcal": 2040, "protein": 177, "carbs": 165, "fat": 76}};
+const KEGEL_WEEKS=[{"label": "Wks 1-2", "title": "Foundation", "dailySets": 7, "duration": "AM 2.2min \u00b7 Mid 2.2min \u00b7 PM 4.5min", "sessions": {"AM (06:15)": [{"label": "Quick Set", "type": "Quick", "reps": 13, "squeeze": 1, "release": 1, "rest": 15}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 6, "squeeze": 5, "release": 5, "rest": 30}], "Midday (10:15)": [{"label": "Slow Hold Set", "type": "Slow Hold", "reps": 6, "squeeze": 5, "release": 5, "rest": 30}, {"label": "Quick Set", "type": "Quick", "reps": 13, "squeeze": 1, "release": 1, "rest": 15}], "PM (21:30)": [{"label": "Quick Set", "type": "Quick", "reps": 13, "squeeze": 1, "release": 1, "rest": 15}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 6, "squeeze": 5, "release": 5, "rest": 30}, {"label": "Long Hold Set", "type": "Long Hold", "reps": 6, "squeeze": 8, "release": 8, "rest": 45}]}}, {"label": "Wks 3-4", "title": "Build", "dailySets": 7, "duration": "AM 3.3min \u00b7 Mid 3.3min \u00b7 PM 6.1min", "sessions": {"AM (06:15)": [{"label": "Quick Set", "type": "Quick", "reps": 19, "squeeze": 1, "release": 1, "rest": 15}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 9, "squeeze": 6, "release": 6, "rest": 35}], "Midday (10:15)": [{"label": "Slow Hold Set", "type": "Slow Hold", "reps": 9, "squeeze": 6, "release": 6, "rest": 35}, {"label": "Quick Set", "type": "Quick", "reps": 19, "squeeze": 1, "release": 1, "rest": 15}], "PM (21:30)": [{"label": "Quick Set", "type": "Quick", "reps": 19, "squeeze": 1, "release": 1, "rest": 15}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 9, "squeeze": 6, "release": 6, "rest": 35}, {"label": "Long Hold Set", "type": "Long Hold", "reps": 6, "squeeze": 10, "release": 10, "rest": 50}]}}, {"label": "Wks 5-6", "title": "Strength Dev", "dailySets": 7, "duration": "AM 5.3min \u00b7 Mid 5.3min \u00b7 PM 8.6min", "sessions": {"AM (06:15)": [{"label": "Quick Set", "type": "Quick", "reps": 25, "squeeze": 1, "release": 1, "rest": 20}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 13, "squeeze": 8, "release": 8, "rest": 40}], "Midday (10:15)": [{"label": "Slow Hold Set", "type": "Slow Hold", "reps": 13, "squeeze": 8, "release": 8, "rest": 40}, {"label": "Quick Set", "type": "Quick", "reps": 25, "squeeze": 1, "release": 1, "rest": 20}], "PM (21:30)": [{"label": "Quick Set", "type": "Quick", "reps": 25, "squeeze": 1, "release": 1, "rest": 20}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 13, "squeeze": 8, "release": 8, "rest": 40}, {"label": "Long Hold Set", "type": "Long Hold", "reps": 6, "squeeze": 12, "release": 12, "rest": 55}]}}, {"label": "Wks 7-8", "title": "Adv Strength", "dailySets": 7, "duration": "AM 7.1min \u00b7 Mid 7.1min \u00b7 PM 11.1min", "sessions": {"AM (06:15)": [{"label": "Quick Set", "type": "Quick", "reps": 30, "squeeze": 1, "release": 1, "rest": 20}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 15, "squeeze": 10, "release": 10, "rest": 45}], "Midday (10:15)": [{"label": "Slow Hold Set", "type": "Slow Hold", "reps": 15, "squeeze": 10, "release": 10, "rest": 45}, {"label": "Quick Set", "type": "Quick", "reps": 30, "squeeze": 1, "release": 1, "rest": 20}], "PM (21:30)": [{"label": "Quick Set", "type": "Quick", "reps": 30, "squeeze": 1, "release": 1, "rest": 20}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 15, "squeeze": 10, "release": 10, "rest": 45}, {"label": "Long Hold Set", "type": "Long Hold", "reps": 6, "squeeze": 15, "release": 15, "rest": 60}]}}, {"label": "Wks 9-12", "title": "Peak Level", "dailySets": 7, "duration": "AM 12.6min \u00b7 Mid 12.6min \u00b7 PM 17.7min", "sessions": {"AM (06:15)": [{"label": "Quick Set", "type": "Quick", "reps": 40, "squeeze": 1, "release": 1, "rest": 25}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 20, "squeeze": 15, "release": 15, "rest": 50}], "Midday (10:15)": [{"label": "Slow Hold Set", "type": "Slow Hold", "reps": 20, "squeeze": 15, "release": 15, "rest": 50}, {"label": "Quick Set", "type": "Quick", "reps": 40, "squeeze": 1, "release": 1, "rest": 25}], "PM (21:30)": [{"label": "Quick Set", "type": "Quick", "reps": 40, "squeeze": 1, "release": 1, "rest": 25}, {"label": "Slow Hold Set", "type": "Slow Hold", "reps": 20, "squeeze": 15, "release": 15, "rest": 50}, {"label": "Long Hold Set", "type": "Long Hold", "reps": 6, "squeeze": 20, "release": 20, "rest": 65}]}}];
+const SUPPLEMENTS=[
+{"time":"6:00 AM","name":"Optimised Drink Stack — Chlorophyll + Bromelain + Beetroot Nitrates + Pygeum + Zinc","dose":"Chlorophyll 100mg, Bromelain 500mg, Pygeum 100mg, Zinc Picolinate 15mg","purpose":"PIED recovery, force, digestion, taste"},
+{"time":"6:00 AM","name":"Tadalafil Protocol (Alternating)","dose":"Day 1: 5mg / Day 2: 10mg — repeats indefinitely, per clinician instruction","purpose":"BPH management + PIED recovery"},
+{"time":"6:30 AM","name":"Vitamin D3 + K2 + B12 + Multivitamin","dose":"D3 4,000 IU + K2 100mcg + B12 + Multi","purpose":"Quality, nerve repair, bone/immune support"},
+{"time":"10:00 AM","name":"Maca Root + Selenium + Omega-3 (Vegan)","dose":"Maca 1.5g, Selenium 200mcg, Omega-3 (algal) — taken with fats for absorption","purpose":"Quality, taken with fatty meal"},
+{"time":"1:00 PM","name":"Vitamin C","dose":"1,000mg with lunch","purpose":"Antioxidant support, quality"},
+{"time":"5:45 PM","name":"L-Citrulline Malate","dose":"6g pre-workout (no L-Arginine)","purpose":"PIED recovery, blood flow, pump — skip on sildenafil days"},
+{"time":"7:45 PM","name":"Zinc + Fenugreek","dose":"Zinc Picolinate 25mg + Fenugreek 500mg","purpose":"Force, volume — total daily zinc 40mg (adult UL, capped per clinical guidance)"},
+{"time":"8:30 PM","name":"Sunflower Lecithin + Omega-3 + Magnesium Glycinate","dose":"Lecithin 600mg, Omega-3 1g, Magnesium Glycinate 300mg","purpose":"Volume, quality, sleep/recovery — taken with dinner"}
+];
+const HYDRATION_TRAIN=[{"time": "5:45 AM", "label": "Wake + water", "ml": 700}, {"time": "6:00 AM", "label": "Optimised Drink (coconut water base)", "ml": 350}, {"time": "9:30 AM", "label": "Water", "ml": 400}, {"time": "1:00 PM", "label": "Water with lunch", "ml": 550}, {"time": "5:00-5:45 PM", "label": "Water pre-workout", "ml": 350}, {"time": "6:30-7:30 PM", "label": "Water during training", "ml": 650}, {"time": "7:45 PM", "label": "Water with post-workout shake", "ml": 350}, {"time": "8:30 PM", "label": "Water with dinner", "ml": 400}, {"time": "10:00 PM", "label": "Light water pre-bed", "ml": 250}];
+const HYDRATION_REST=[{"time": "5:45 AM", "label": "Wake + water", "ml": 700}, {"time": "6:00 AM", "label": "Optimised Drink (coconut water base)", "ml": 350}, {"time": "9:30 AM", "label": "Water", "ml": 400}, {"time": "1:00 PM", "label": "Water with lunch", "ml": 550}, {"time": "5:00 PM", "label": "Afternoon water", "ml": 500}, {"time": "7:45 PM", "label": "Water with recovery snack", "ml": 350}, {"time": "8:30 PM", "label": "Water with dinner", "ml": 400}, {"time": "10:00 PM", "label": "Light water pre-bed", "ml": 250}];
+
+let currentDay="Monday";
+let currentKegel=0;
+let currentMacroTab="train";
+let timerInterval=null, timerSecs=0;
+let kegelTimerInterval=null, kegelPhaseSecs=0, kegelState=null;
+
+function todayKey(){return "cena_tracker_"+new Date().toISOString().slice(0,10);}
+
+function init(){
+  migrateTodayWorkoutLog();
+  const today=new Date().getDay();
+  const dayMap=[6,0,1,2,3,4,5];
+  currentDay=DAYS[dayMap[today]];
+  buildDayPills();
+  renderWorkout();
+  buildMacroTabs();
+  renderMacros();
+  buildWeekSelector();
+  renderKegel();
+  renderSupplements();
+  buildHydroTabs();
+  renderHydration();
+  renderTracker();
+  try{const savedView=localStorage.getItem('cena_v8_active_view');if(savedView&&document.getElementById('view-'+savedView))switchView(savedView);}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+    if(kegelTimerInterval){clearInterval(kegelTimerInterval);kegelTimerInterval=null;}
+  }
+});
+window.addEventListener('error',event=>{console.error('Cena app error:',event.error||event.message);});
+
+function switchView(v){
+  try{localStorage.setItem('cena_v8_active_view',v);}catch(e){}
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('nav-'+v).classList.add('active');
+  const subs={training:"Physique + Sexual-Physical Plan",nutrition:"Training / Cardio / Rest Macros",kegel:"Daily Kegel Progressive Plan",supplements:"Daily Supplement Stack",hydration:"Daily Hydration Targets",tracker:"Daily Checklist"};
+  document.getElementById('topbar-sub').textContent=subs[v];
+  document.getElementById('content').scrollTop=0;
+}
+
+function buildDayPills(){
+  document.getElementById('day-pills').innerHTML=DAYS.map(d=>{
+    const isRest=REST_DAYS.includes(d);
+    return `<div class="day-pill ${d===currentDay?'active':''} ${isRest?'restday':''}" onclick="selectDay('${d}')">${DAY_LABELS[DAYS.indexOf(d)]}</div>`;
+  }).join('');
+}
+
+function selectDay(d){currentDay=d;buildDayPills();renderWorkout();}
+
+function exId(day,blockIdx,exIdx){return `${day}_${blockIdx}_${exIdx}`.replace(/\s+/g,'');}
+const WORKOUT_LOG_KEY='cena_v8_workout_log';
+function safeRead(key,fallback={}){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch(e){return fallback;}}
+function safeWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){showToast('Storage unavailable — free device space and reopen');return false;}}
+function logKey(){return WORKOUT_LOG_KEY;}
+function getLog(){return safeRead(logKey(),{});}
+function migrateTodayWorkoutLog(){
+  const legacyKey='cena_log_'+new Date().toISOString().slice(0,10);
+  const legacy=safeRead(legacyKey,{});
+  const current=getLog();
+  if(Object.keys(legacy).length&&!Object.keys(current).length){safeWrite(logKey(),legacy);}
+}
+function saveLogEntry(id,field,value){
+  const log=getLog();
+  if(!log[id])log[id]={};
+  log[id][field]=value;
+  if(safeWrite(logKey(),log)){
+    const saved=document.getElementById('saved_'+id);
+    if(saved){saved.classList.add('show');setTimeout(()=>saved.classList.remove('show'),1500);}
+  }
+}
+function onLogInput(id,field,val){saveLogEntry(id,field,val);}
+function clearTodayLog(){
+  localStorage.removeItem(logKey());
+  renderWorkout();
+  showToast('All saved workout weights/reps cleared');
+}
+
+function renderWorkout(){
+  const c=document.getElementById('workout-display');
+  const data=WORKOUTS[currentDay];
+  if(data.rest){
+    c.innerHTML=`<div class="card rest-card"><div class="rest-icon">🛌</div><div class="rest-title">Rest Day</div><div class="rest-text">Recovery is when growth happens.<br><br>Stay hydrated. Hit your macros.<br>Complete your 3 Kegel sessions.</div></div>`;
+    return;
+  }
+  const log=getLog();
+  let html=`<div class="session-header">${data.title}</div><div class="session-sub">${currentDay}</div>`;
+  if(data.warmup && data.warmup.length){
+    html+=`<div class="block-label">Warm-Up</div>`;
+    data.warmup.forEach(w=>{html+=`<div class="ex-detail" style="margin-bottom:4px;">• ${w}</div>`;});
+  }
+  data.blocks.forEach((block,blockIdx)=>{
+    html+=`<div class="block-label">${block.label}</div>`;
+    block.exercises.forEach((e,exIdx)=>{
+      const isPriority=e.flags.includes('priority');
+      const isSuper=e.flags.includes('super');
+      let cls='ex-row';
+      if(isPriority)cls+=' priority';
+      if(isSuper)cls+=' is-super';
+      let badges='';
+      if(isPriority)badges+=`<span class="badge badge-priority">KEY</span>`;
+      if(isSuper)badges+=`<span class="badge badge-super">SUPERSET</span>`;
+      const id=exId(currentDay,blockIdx,exIdx);
+      const savedRow=log[id]||{};
+      const weightVal=savedRow.weight!==undefined?savedRow.weight:'';
+      const repsVal=savedRow.actualReps!==undefined?savedRow.actualReps:'';
+      html+=`<div class="${cls}"><div class="ex-name">${e.name}${badges}</div><div class="ex-detail">Target Sets: ${e.sets} · Target Reps: ${e.reps}</div>${e.cue?`<div class="ex-cue">${e.cue}</div>`:''}
+      <div class="ex-log">
+        <div class="ex-log-field"><span class="ex-log-label">Weight (kg)</span><input type="number" inputmode="decimal" placeholder="e.g. 40" value="${weightVal}" oninput="onLogInput('${id}','weight',this.value)"></div>
+        <div class="ex-log-field"><span class="ex-log-label">Reps Done</span><input type="number" inputmode="numeric" placeholder="e.g. 10" value="${repsVal}" oninput="onLogInput('${id}','actualReps',this.value)"></div>
+      </div>
+      <div class="ex-log-saved" id="saved_${id}">✓ Saved</div>
+      </div>`;
+    });
+  });
+  if(data.cardio){
+    html+=`<div class="cardio-box">🔥 ${data.cardio}</div>`;
+  }
+  if(data.recovery && data.recovery.length){
+    html+=`<div class="block-label" style="border-left-color:var(--green);color:var(--green);">Recovery</div>`;
+    data.recovery.forEach(r=>{html+=`<div class="ex-detail" style="margin-bottom:4px;">• ${r}</div>`;});
+  }
+  html+=`<div class="spacer"></div>`;
+  c.innerHTML=html;
+}
+
+function buildMacroTabs(){
+  const labels={train:"Training",cardio:"Cardio (Sun)",rest:"Rest (Sat)"};
+  document.getElementById('macro-tabs').innerHTML=Object.keys(MACRO_TARGETS).map(k=>
+    `<div class="daytype-tab ${k===currentMacroTab?'active':''}" onclick="selectMacroTab('${k}')">${labels[k]}</div>`
+  ).join('');
+}
+function selectMacroTab(k){currentMacroTab=k;buildMacroTabs();renderMacros();}
+
+function renderMacros(){
+  const t=MACRO_TARGETS[currentMacroTab];
+  document.getElementById('macro-grid').innerHTML=`
+    <div class="macro-stat"><div class="macro-val">${t.kcal}</div><div class="macro-label">Kcal</div></div>
+    <div class="macro-stat"><div class="macro-val">${t.protein}g</div><div class="macro-label">Protein</div></div>
+    <div class="macro-stat"><div class="macro-val">${t.carbs}g</div><div class="macro-label">Carbs</div></div>
+    <div class="macro-stat"><div class="macro-val">${t.fat}g</div><div class="macro-label">Fat</div></div>`;
+  const meals=MEALS[currentMacroTab];
+  let html='';
+  meals.forEach(m=>{
+    html+=`<div class="meal-row"><div class="meal-time">${m.time}</div><div class="meal-name">${m.name}</div><div class="meal-items">${m.items}</div>${m.kcal>0?`<div class="meal-macros">${m.kcal} kcal · P${m.protein}g · C${m.carbs}g · F${m.fat}g</div>`:''}</div>`;
+  });
+  document.getElementById('meal-display').innerHTML=html;
+}
+
+function buildWeekSelector(){
+  document.getElementById('week-selector').innerHTML=KEGEL_WEEKS.map((w,i)=>
+    `<div class="week-pill ${i===currentKegel?'active':''}" onclick="selectKegel(${i})">${w.label}</div>`
+  ).join('');
+}
+function selectKegel(i){currentKegel=i;buildWeekSelector();renderKegel();}
+
+function renderKegel(){
+  const wk=KEGEL_WEEKS[currentKegel];
+  document.getElementById('k-sets').textContent=wk.dailySets;
+  document.getElementById('k-dur').textContent=wk.duration;
+  let html='';
+  Object.keys(wk.sessions).forEach(sessionName=>{
+    const sets=wk.sessions[sessionName];
+    html+=`<div class="kegel-session-card"><div class="kegel-session-title">${sessionName} — ${wk.title}</div>`;
+    sets.forEach((s,setIdx)=>{
+      const detail=`${s.reps} ${s.type} Contractions (${s.squeeze}s squeeze / ${s.release}s release)`;
+      html+=`<div class="kegel-set-row"><div class="kegel-set-label">${s.label} — ${s.reps} reps</div><div class="kegel-set-detail">${detail}</div><div class="ex-detail" style="margin-top:4px;">Rest ${s.rest}s after set</div><button class="kegel-timer-btn" onclick='startKegelSet("${sessionName}",${currentKegel},${setIdx})'>▶ Start Set (${s.reps} reps + ${s.rest}s rest)</button></div>`;
+    });
+    html+=`</div>`;
+  });
+  document.getElementById('kegel-display').innerHTML=html;
+}
+
+function startKegelSet(sessionName,weekIdx,setIdx){
+  const wk=KEGEL_WEEKS[weekIdx];
+  const s=wk.sessions[sessionName][setIdx];
+  kegelState={weekIdx,setIdx,repsTotal:s.reps,repsDone:0,phase:'squeeze',squeezeSecs:s.squeeze,releaseSecs:s.release,restSecs:s.rest,setLabel:s.label,setType:s.type};
+  runKegelPhase();
+}
+
+function runKegelPhase(){
+  if(kegelTimerInterval)clearInterval(kegelTimerInterval);
+  const k=kegelState;
+  document.getElementById('timer-overlay').classList.add('show');
+  if(k.phase==='squeeze'){
+    kegelPhaseSecs=k.squeezeSecs;
+    document.getElementById('timer-task').textContent=`${k.setLabel} — Rep ${k.repsDone+1}/${k.repsTotal} — SQUEEZE`;
+  } else if(k.phase==='release'){
+    kegelPhaseSecs=k.releaseSecs;
+    document.getElementById('timer-task').textContent=`${k.setLabel} — Rep ${k.repsDone+1}/${k.repsTotal} — RELEASE`;
+  } else {
+    kegelPhaseSecs=k.restSecs;
+    document.getElementById('timer-task').textContent=`${k.setLabel} — SET COMPLETE — REST`;
+  }
+  document.getElementById('timer-count').textContent=kegelPhaseSecs;
+  document.getElementById('timer-label').textContent=k.phase==='rest'?'seconds rest remaining':'seconds';
+  kegelTimerInterval=setInterval(()=>{
+    kegelPhaseSecs--;
+    document.getElementById('timer-count').textContent=kegelPhaseSecs;
+    if(kegelPhaseSecs<=0){
+      clearInterval(kegelTimerInterval);
+      if(navigator.vibrate)navigator.vibrate(150);
+      if(kegelState.phase==='squeeze'){
+        kegelState.phase='release';
+        runKegelPhase();
+      } else if(kegelState.phase==='release'){
+        kegelState.repsDone++;
+        if(kegelState.repsDone<kegelState.repsTotal){
+          kegelState.phase='squeeze';
+          runKegelPhase();
+        } else {
+          kegelState.phase='rest';
+          runKegelPhase();
+        }
+      } else {
+        document.getElementById('timer-task').textContent=kegelState.setLabel+' — DONE';
+        document.getElementById('timer-label').textContent='Set complete — GO!';
+        showToast(kegelState.setLabel+' complete — nice work');
+        if(navigator.vibrate)navigator.vibrate([200,100,200]);
+      }
+    }
+  },1000);
+}
+
+function renderSupplements(){
+  let html='';
+  SUPPLEMENTS.forEach(s=>{
+    html+=`<div class="meal-row"><div class="meal-time">${s.time}</div><div class="meal-name">${s.name}</div><div class="meal-items">${s.dose}</div><div class="meal-macros">🎯 ${s.purpose}</div></div>`;
+  });
+  document.getElementById('supp-display').innerHTML=html;
+}
+
+let currentHydroTab="train";
+function hydroKey(tab){return "cena_hydro_"+tab+"_"+new Date().toISOString().slice(0,10);}
+function getHydroLog(tab){return JSON.parse(localStorage.getItem(hydroKey(tab))||'{}');}
+function isRestDay(day){return !!(WORKOUTS[day] && WORKOUTS[day].rest);}
+function selectHydroTab(tab){currentHydroTab=tab;buildHydroTabs();renderHydration();}
+function buildHydroTabs(){
+  const labels={train:"Training Day",rest:"Non-Training Day"};
+  document.getElementById('hydro-tabs').innerHTML=Object.keys(labels).map(k=>
+    `<div class="daytype-tab ${k===currentHydroTab?'active':''}" onclick="selectHydroTab('${k}')">${labels[k]}</div>`
+  ).join('');
+}
+function toggleHydro(idx){
+  const log=getHydroLog(currentHydroTab);
+  log[idx]=!log[idx];
+  localStorage.setItem(hydroKey(currentHydroTab),JSON.stringify(log));
+  renderHydration();
+}
+function resetHydro(){
+  localStorage.removeItem(hydroKey(currentHydroTab));
+  renderHydration();
+  showToast((currentHydroTab==='train'?'Training':'Non-Training')+" day hydration tracker reset");
+}
+function renderHydration(){
+  const schedule=currentHydroTab==='train'?HYDRATION_TRAIN:HYDRATION_REST;
+  const dailyTotal=schedule.reduce((sum,h)=>sum+h.ml,0);
+  const log=getHydroLog(currentHydroTab);
+  let drunk=0;
+  let html=`<div class="card-sub" style="margin-bottom:10px;">${currentHydroTab==='train'?'Training Day':'Non-Training Day'} — Target: ${(dailyTotal/1000).toFixed(1)}L</div>`;
+  schedule.forEach((h,idx)=>{
+    const checked=log[idx]?'checked':'';
+    if(log[idx])drunk+=h.ml;
+    html+=`<div class="schedule-row"><input type="checkbox" id="hy-${idx}" ${checked} onchange="toggleHydro(${idx})" style="margin-top:3px;"><div style="flex:1;margin-left:10px;"><div class="schedule-time">${h.time} — ${h.ml}ml</div><div class="schedule-activity">${h.label}</div></div></div>`;
+  });
+  const pct=Math.min(100,Math.round((drunk/dailyTotal)*100));
+  html=`<div class="tracker-progress"><div class="tracker-progress-fill" style="width:${pct}%;"></div></div><div class="card-sub" style="margin-bottom:10px;text-align:center;">${(drunk/1000).toFixed(2)}L / ${(dailyTotal/1000).toFixed(1)}L logged (${pct}%)</div>`+html;
+  html+=`<button class="kegel-timer-btn" style="background:var(--card2);color:var(--grey);border:1px solid #333;margin-top:10px;" onclick="resetHydro()">🗑 Reset ${currentHydroTab==='train'?'Training':'Non-Training'} Day Tracker</button>`;
+  document.getElementById('hydro-display').innerHTML=html;
+}
+
+function renderTracker(){
+  const key=todayKey();
+  let state=JSON.parse(localStorage.getItem(key)||'{}');
+  let html='';
+  TRACKER_ITEMS.forEach((item,i)=>{
+    const checked=state[i]?'checked':'';
+    html+=`<div class="tracker-row"><input type="checkbox" id="tk-${i}" ${checked} onchange="toggleTracker(${i})"><label class="tracker-label" for="tk-${i}">${item}</label></div>`;
+  });
+  document.getElementById('tracker-display').innerHTML=html;
+  updateTrackerProgress(state);
+}
+
+function toggleTracker(i){
+  const key=todayKey();
+  let state=JSON.parse(localStorage.getItem(key)||'{}');
+  state[i]=!state[i];
+  localStorage.setItem(key,JSON.stringify(state));
+  updateTrackerProgress(state);
+}
+
+function updateTrackerProgress(state){
+  const total=TRACKER_ITEMS.length;
+  const done=Object.values(state).filter(Boolean).length;
+  const pct=Math.round((done/total)*100);
+  document.getElementById('tracker-fill').style.width=pct+'%';
+}
+
+function resetTracker(){
+  localStorage.removeItem(todayKey());
+  renderTracker();
+  showToast('Checklist reset');
+}
+
+function startTimer(secs,label){
+  if(timerInterval)clearInterval(timerInterval);
+  timerSecs=secs;
+  document.getElementById('timer-task').textContent=label+' — REST';
+  document.getElementById('timer-count').textContent=secs;
+  document.getElementById('timer-label').textContent='seconds remaining';
+  document.getElementById('timer-overlay').classList.add('show');
+  timerInterval=setInterval(()=>{
+    timerSecs--;
+    document.getElementById('timer-count').textContent=timerSecs;
+    if(timerSecs<=0){
+      clearInterval(timerInterval);
+      document.getElementById('timer-count').textContent='0';
+      document.getElementById('timer-label').textContent='GO!';
+      if(navigator.vibrate)navigator.vibrate([200,100,200]);
+      showToast('Rest complete — GO!');
+    }
+  },1000);
+}
+function closeTimer(){
+  if(timerInterval)clearInterval(timerInterval);
+  if(kegelTimerInterval)clearInterval(kegelTimerInterval);
+  document.getElementById('timer-overlay').classList.remove('show');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
